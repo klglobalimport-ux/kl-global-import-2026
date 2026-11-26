@@ -169,7 +169,7 @@ aucun autre engin, accessoire ou prix de location que ceux-ci ; les disponibilit
 confirment par téléphone. La location est un bon moyen d'essayer une machine avant de l'acheter.
 
 === LOISIR & COLLECTIVITÉ — page : https://klglobalimport.com/loisir-habitat ===
-- Tondeuses radiocommandées (terrains en pente) : gamme 2 500 à 6 000 € HT. Page : https://klglobalimport.com/tondeuses-rc
+- Tondeuses radiocommandées (terrains en pente) : gamme 2 000 à 8 000 € HT. Page : https://klglobalimport.com/tondeuses-rc
 - Équipements camping, modules pour mairies / collectivités.
 
 === INFOS PRATIQUES ===
