@@ -19,12 +19,28 @@
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
 
+  /* ---------- textes selon la date (heure de Paris) ---------- */
+  var now;
+  try { now = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" })); } catch (e) { now = new Date(); }
+  var d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), xm = new Date(now.getFullYear(), 11, 25);
+  var days = Math.round((xm - d0) / 864e5);
+  var forceAn = /[?&]fete=an\b/.test(q);
+  var phase = forceAn || (now.getMonth() === 11 && now.getDate() >= 26) ? "an" : (days <= 0 ? "noel" : "avant");
+  var FIREWORKS = forceAn || (now.getMonth() === 11 && now.getDate() === 31);
+  var T_TITLE = phase === "an" ? "Bonne année" : "Joyeux Noël";
+  var T_SUB = phase === "an" ? "Toute l'équipe K&amp;L Global Import vous présente ses meilleurs vœux pour 2027" : "Toute l'équipe K&amp;L Global Import vous souhaite de très belles fêtes";
+  var T_PILL = phase === "an" ? "✦ <b>Meilleurs vœux 2027</b> de toute l'équipe K&amp;L" :
+    phase === "noel" ? "✦ <b>Joyeux Noël</b> de la part de toute l'équipe K&amp;L" :
+    "✦ <b>Noël dans " + days + " jour" + (days > 1 ? "s" : "") + "</b> — toute l'équipe K&amp;L vous souhaite de belles fêtes";
+  var T_LEO = phase === "an" ? "Bonne année&nbsp;🥂" : "Joyeux Noël&nbsp;🎅";
+  var T_LEO_MSG = phase === "an" ? "Bonne année&nbsp;! 🥂 " : "Joyeux Noël&nbsp;! 🎄 ";
+
   /* ---------- styles ---------- */
   var css =
     /* aurore boréale */
     "#kln-aurora{position:fixed;left:0;right:0;top:0;height:62vh;z-index:44;pointer-events:none;overflow:hidden;mix-blend-mode:screen;" +
     "-webkit-mask-image:linear-gradient(#000 25%,transparent);mask-image:linear-gradient(#000 25%,transparent);opacity:.8}" +
-    "#kln-aurora i{position:absolute;border-radius:50%;filter:blur(64px);will-change:transform}" +
+    "#kln-aurora i{position:absolute;border-radius:50%;filter:blur(64px);will-change:transform;transition:background-color 3.5s ease}" +
     "#kln-aurora .a1{left:-10vw;top:-14vh;width:62vw;height:40vh;background:rgba(30,230,170,.38);animation:kna1 21s ease-in-out infinite alternate}" +
     "#kln-aurora .a2{left:30vw;top:-18vh;width:58vw;height:38vh;background:rgba(70,130,255,.34);animation:kna2 26s ease-in-out infinite alternate}" +
     "#kln-aurora .a3{right:-12vw;top:-12vh;width:54vw;height:36vh;background:rgba(170,90,255,.28);animation:kna3 23s ease-in-out infinite alternate}" +
@@ -66,6 +82,12 @@
     "#kln-hello button{all:unset;cursor:pointer;flex:none;width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-size:15px;background:rgba(255,255,255,.12)}" +
     "#kln-hello button:focus-visible{outline:2px solid #ffd98a}" +
     "@keyframes knin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}" +
+    /* lanterne qui suit le curseur */
+    "#kln-light{position:fixed;inset:0;z-index:48;pointer-events:none;mix-blend-mode:screen;" +
+    "background:radial-gradient(circle 300px at var(--lx,50%) var(--ly,50%),rgba(255,206,130,.17),rgba(255,206,130,.05) 55%,transparent 75%)}" +
+    "#kln-toast{position:fixed;left:0;right:0;top:86px;z-index:2147482900;display:flex;justify-content:center;pointer-events:none;animation:knin .5s ease both}" +
+    "#kln-toast span{padding:11px 20px;border-radius:999px;color:#f3e7cf;font:600 14px/1.3 Inter,-apple-system,Segoe UI,sans-serif;background:rgba(14,14,18,.78);" +
+    "-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,214,140,.55);box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 28px rgba(255,90,70,.25)}" +
     /* menu : filet doré */
     ".top,header.top{box-shadow:0 1px 0 rgba(255,214,140,.35)!important}" +
     /* bonnet de Léo */
@@ -111,7 +133,7 @@
     var cv = document.createElement("canvas");
     cv.id = "kln-snow"; cv.setAttribute("aria-hidden", "true");
     document.body.appendChild(cv);
-    var ctx = cv.getContext("2d"), W = 0, H = 0, flakes = [], sparks = [], running = true, last = 0, T = 0, mx = 0;
+    var ctx = cv.getContext("2d"), W = 0, H = 0, flakes = [], sparks = [], running = true, last = 0, T = 0, mx = 0, lastSy = window.pageYOffset || 0;
     // sprite doux pour les flocons proches (flous)
     var sp = document.createElement("canvas"); sp.width = sp.height = 64;
     var sc = sp.getContext("2d"), gr = sc.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -133,22 +155,71 @@
       flakes = [];
       LAYERS.forEach(function (L, li) { for (var k = 0, c = Math.round(n * L.share); k < c; k++) flakes.push(mk(li, true)); });
     };
-    var star = function (x, y, s, a) {
-      ctx.globalAlpha = a; ctx.fillStyle = "#ffe2a0";
+    var star = function (x, y, s, a, c) {
+      ctx.globalAlpha = a; ctx.fillStyle = c || "#ffe2a0";
       ctx.fillRect(x - s, y - 0.6, s * 2, 1.2); ctx.fillRect(x - 0.6, y - s, 1.2, s * 2);
       ctx.beginPath(); ctx.arc(x, y, s * 0.35, 0, 6.2832); ctx.fill();
+    };
+    /* feux d'artifice (31/12) */
+    var rockets = [], bursts = [], nextRocket = 1.2, FWC = ["#ffd98a", "#ffffff", "#9ad8ff", "#ff9eb5", "#ffcf5a"];
+    var fwStep = function (dt) {
+      if (!FIREWORKS) return;
+      var i, k;
+      nextRocket -= dt;
+      if (nextRocket <= 0) {
+        nextRocket = 0.9 + Math.random() * 1.6;
+        rockets.push({ x: W * (0.15 + Math.random() * 0.7), y: H + 10, vy: -(H * 0.9 + Math.random() * H * 0.25), ty: H * (0.16 + Math.random() * 0.3), c: FWC[(Math.random() * FWC.length) | 0] });
+      }
+      ctx.globalCompositeOperation = "lighter";
+      for (i = rockets.length - 1; i >= 0; i--) {
+        var r = rockets[i];
+        r.vy *= Math.pow(0.45, dt); r.y += r.vy * dt;
+        ctx.globalAlpha = 0.9; ctx.fillStyle = "#ffe9b0"; ctx.fillRect(r.x - 1, r.y, 2, 12);
+        if (r.y <= r.ty || r.vy > -90) {
+          var n = 64 + ((Math.random() * 30) | 0);
+          for (k = 0; k < n; k++) { var a = Math.random() * 6.2832, sp = 70 + Math.random() * 190; bursts.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1.3 + Math.random() * 0.9, c: r.c }); }
+          rockets.splice(i, 1);
+        }
+      }
+      for (i = bursts.length - 1; i >= 0; i--) {
+        var b = bursts[i]; b.life -= dt;
+        if (b.life <= 0) { bursts.splice(i, 1); continue; }
+        b.vx *= 0.985; b.vy = b.vy * 0.985 + 90 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+        ctx.globalAlpha = Math.min(1, b.life / 1.1); ctx.fillStyle = b.c;
+        ctx.beginPath(); ctx.arc(b.x, b.y, 1.8, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+    };
+    /* le nez rouge qui traverse le ciel (cliquable) */
+    var rdA = null, rdNext = /[?&]rudolph=1\b/.test(q) ? 2 : 14;
+    var rdStep = function (dt) {
+      rdNext -= dt;
+      if (!rdA && rdNext <= 0) { rdA = { t: 0, dur: 6, ltr: Math.random() < 0.5, by: H * (0.09 + Math.random() * 0.13) }; rdNext = 45 + Math.random() * 40; }
+      if (!rdA) return;
+      var a = rdA; a.t += dt;
+      var p = a.t / a.dur;
+      if (p >= 1) { rdA = null; return; }
+      a.x = a.ltr ? -40 + (W + 80) * p : W + 40 - (W + 80) * p;
+      a.y = a.by + Math.sin(p * 9) * 16 + p * H * 0.04;
+      ctx.save();
+      ctx.shadowColor = "rgba(255,40,40,.95)"; ctx.shadowBlur = 24; ctx.globalAlpha = 1;
+      ctx.fillStyle = "#ff3b30"; ctx.beginPath(); ctx.arc(a.x, a.y, 4.2, 0, 6.2832); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = "#ffd0c8"; ctx.beginPath(); ctx.arc(a.x - 1, a.y - 1, 1.4, 0, 6.2832); ctx.fill();
+      ctx.restore();
+      if (sparks.length < 150) for (var k = 0; k < 2; k++) sparks.push({ x: a.x - (a.ltr ? 1 : -1) * (4 + Math.random() * 12), y: a.y + (Math.random() - 0.5) * 8, vx: (Math.random() - 0.5) * 16, vy: Math.random() * 18, s: 1.6 + Math.random() * 2.4, life: 1.1, max: 1.1 });
     };
     var frame = function (ts) {
       if (!running) return;
       var dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts; T += dt;
       var wind = Math.sin(T * 0.15) * 18 + Math.sin(T * 0.37) * 8;
+      var sy = window.pageYOffset || 0, ds = Math.max(-120, Math.min(120, sy - lastSy)); lastSy = sy;
       ctx.clearRect(0, 0, W, H);
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i], L = LAYERS[f.l];
-        f.y += f.vy * dt; f.ph += dt * 0.8; f.x += wind * L.par * dt;
+        f.y += f.vy * dt - ds * L.par * 0.3; f.ph += dt * 0.8; f.x += wind * L.par * dt;
         var x = f.x + Math.sin(f.ph) * f.sw + mx * 26 * L.par;
-        if (f.y > H + 14 || x < -30 || x > W + 30) {
-          var nf = mk(f.l, false);
+        if (f.y > H + 14 || f.y < -40 || x < -30 || x > W + 30) {
+          var nf = mk(f.l, false); if (f.y < -40) nf.y = H + 10;
           if (x < -30) nf.x = W + 10; else if (x > W + 30) nf.x = -10;
           flakes[i] = nf; continue;
         }
@@ -160,13 +231,58 @@
         var p = sparks[j]; p.life -= dt;
         if (p.life <= 0) { sparks.splice(j, 1); continue; }
         p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 40 * dt;
-        star(p.x, p.y, p.s * (0.5 + p.life / p.max * 0.5), Math.max(0, p.life / p.max));
+        star(p.x, p.y, p.s * (0.5 + p.life / p.max * 0.5), Math.max(0, p.life / p.max), p.c);
       }
+      fwStep(dt); rdStep(dt);
       ctx.globalAlpha = 1;
       requestAnimationFrame(frame);
     };
     size();
     window.addEventListener("resize", size);
+    /* éclat doré au clic / au toucher (et clic sur le nez rouge = surprise) */
+    window.addEventListener("click", function (e) {
+      var hit = rdA && Math.hypot(e.clientX - rdA.x, e.clientY - rdA.y) < 50, n = hit ? 46 : 16;
+      for (var k = 0; k < n; k++) {
+        var a = Math.random() * 6.2832, sp = (hit ? 90 : 50) + Math.random() * (hit ? 200 : 120);
+        sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: 2 + Math.random() * 3, life: 0.9, max: 0.9, c: hit && k % 2 ? "#ff7a6a" : null });
+      }
+      if (hit) { rdA = null; toast("Ho ho ho ! 🎅 Vous l'avez vu passer…"); }
+    }, { passive: true });
+    var toast = function (txt) {
+      var t = document.createElement("div");
+      t.id = "kln-toast"; t.innerHTML = "<span>" + txt + "</span>";
+      document.body.appendChild(t);
+      setTimeout(function () { t.style.transition = "opacity .6s"; t.style.opacity = "0"; }, 3200);
+      setTimeout(function () { t.remove(); }, 3900);
+    };
+    /* lanterne qui suit la souris (ordinateur) */
+    if (!coarse) {
+      var lt = document.createElement("div"); lt.id = "kln-light"; lt.setAttribute("aria-hidden", "true");
+      document.body.appendChild(lt);
+      var lx = 0, ly = 0, lpend = false;
+      window.addEventListener("mousemove", function (e) {
+        lx = e.clientX; ly = e.clientY;
+        if (!lpend) { lpend = true; requestAnimationFrame(function () { lpend = false; lt.style.setProperty("--lx", lx + "px"); lt.style.setProperty("--ly", ly + "px"); }); }
+      }, { passive: true });
+    }
+    /* l'aurore change de couleurs au fil du défilement */
+    var PAL = [["rgba(30,230,170,.38)", "rgba(70,130,255,.34)", "rgba(170,90,255,.28)"],
+      ["rgba(60,170,255,.38)", "rgba(140,90,255,.34)", "rgba(255,110,200,.26)"],
+      ["rgba(255,190,90,.34)", "rgba(255,120,80,.28)", "rgba(150,90,255,.26)"],
+      ["rgba(30,230,170,.36)", "rgba(255,215,120,.30)", "rgba(70,130,255,.30)"]];
+    var palCur = -1, palTick = false;
+    var palSet = function () {
+      var de = document.documentElement, max = Math.max(1, de.scrollHeight - window.innerHeight);
+      var b = Math.min(3, Math.floor(((window.pageYOffset || 0) / max) * 4));
+      if (b === palCur) return;
+      palCur = b;
+      for (var i = 0; i < 3; i++) au.children[i].style.background = PAL[b][i];
+    };
+    window.addEventListener("scroll", function () {
+      if (palTick) return; palTick = true;
+      requestAnimationFrame(function () { palTick = false; palSet(); });
+    }, { passive: true });
+
     document.addEventListener("visibilitychange", function () {
       running = !document.hidden;
       if (running) { last = 0; requestAnimationFrame(frame); }
@@ -205,7 +321,7 @@
   if (!seen) {
     var sa = document.createElement("div");
     sa.id = "kln-splash"; sa.setAttribute("aria-hidden", "true");
-    sa.innerHTML = "<h2>Joyeux Noël</h2><i></i><p>Toute l'équipe K&amp;L Global Import vous souhaite de très belles fêtes</p>";
+    sa.innerHTML = "<h2>" + T_TITLE + "</h2><i></i><p>" + T_SUB + "</p>";
     document.body.appendChild(sa);
     setTimeout(function () { sa.remove(); }, 6600);
   }
@@ -238,10 +354,10 @@
   whenEl("#leoDock", addHat);
 
   /* ---------- Léo : voeux ---------- */
-  whenEl("#klw-bubble b", function (b) { b.innerHTML = "Joyeux Noël&nbsp;🎅"; });
-  whenEl("#lb b", function (b) { b.innerHTML = "Joyeux Noël&nbsp;🎅"; });
+  whenEl("#klw-bubble b", function (b) { b.innerHTML = T_LEO; });
+  whenEl("#lb b", function (b) { b.innerHTML = T_LEO; });
   whenEl("#klw-body .klmsg.klbot", function (m) {
-    if (!/^Joyeux/.test(m.textContent)) m.insertAdjacentHTML("afterbegin", "Joyeux Noël&nbsp;! 🎄 ");
+    if (!/^(Joyeux|Bonne)/.test(m.textContent)) m.insertAdjacentHTML("afterbegin", T_LEO_MSG);
   });
 
   /* ---------- petit mot de fêtes ---------- */
@@ -250,7 +366,7 @@
   if (!closed) {
     var h = document.createElement("div");
     h.id = "kln-hello"; h.setAttribute("role", "status");
-    h.innerHTML = '<div class="i"><span>✦ <b>Joyeuses fêtes</b> de la part de toute l\'équipe K&amp;L</span>' +
+    h.innerHTML = '<div class="i"><span>' + T_PILL + '</span>' +
       '<button type="button" aria-label="Fermer le message">&times;</button></div>';
     document.body.appendChild(h);
     h.querySelector("button").addEventListener("click", function () {
