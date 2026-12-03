@@ -25,15 +25,16 @@
   var d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), xm = new Date(now.getFullYear(), 11, 25);
   var days = Math.round((xm - d0) / 864e5);
   var forceAn = /[?&]fete=an\b/.test(q);
-  var phase = forceAn || (now.getMonth() === 11 && now.getDate() >= 26) ? "an" : (days <= 0 ? "noel" : "avant");
+  var forceNoel = /[?&]fete=noel\b/.test(q), inDec = now.getMonth() === 11;
+  var phase = forceAn || (inDec && now.getDate() >= 26) ? "an" : (forceNoel || (inDec && now.getDate() >= 20) ? "noel" : "avant");
   var FIREWORKS = forceAn || (now.getMonth() === 11 && now.getDate() === 31);
-  var T_TITLE = phase === "an" ? "Bonne année" : "Joyeux Noël";
+  var T_TITLE = phase === "an" ? "Bonne année" : (phase === "noel" ? "Joyeux Noël" : "Les fêtes approchent");
   var T_SUB = phase === "an" ? "Toute l'équipe K&amp;L Global Import vous présente ses meilleurs vœux pour 2027" : "Toute l'équipe K&amp;L Global Import vous souhaite de très belles fêtes";
   var T_PILL = phase === "an" ? "✦ <b>Meilleurs vœux 2027</b> de toute l'équipe K&amp;L" :
     phase === "noel" ? "✦ <b>Joyeux Noël</b> de la part de toute l'équipe K&amp;L" :
     "✦ <b>Noël dans " + days + " jour" + (days > 1 ? "s" : "") + "</b> — toute l'équipe K&amp;L vous souhaite de belles fêtes";
-  var T_LEO = phase === "an" ? "Bonne année&nbsp;🥂" : "Joyeux Noël&nbsp;🎅";
-  var T_LEO_MSG = phase === "an" ? "Bonne année&nbsp;! 🥂 " : "Joyeux Noël&nbsp;! 🎄 ";
+  var T_LEO = phase === "an" ? "Bonne année&nbsp;🥂" : (phase === "noel" ? "Joyeux Noël&nbsp;🎅" : "Bientôt Noël&nbsp;🎅");
+  var T_LEO_MSG = phase === "an" ? "Bonne année&nbsp;! 🥂 " : (phase === "noel" ? "Joyeux Noël&nbsp;! 🎄 " : "Bientôt Noël&nbsp;! 🎄 ");
 
   /* ---------- styles ---------- */
   var css =
@@ -66,7 +67,7 @@
     "#kln-splash{position:fixed;left:0;right:0;top:20vh;z-index:2147482800;text-align:center;pointer-events:none;animation:knsp 6.4s ease both}" +
     "#kln-splash:before{content:'';position:absolute;left:50%;top:50%;width:min(90vw,900px);height:260px;transform:translate(-50%,-50%);" +
     "background:radial-gradient(closest-side,rgba(255,200,110,.22),transparent);filter:blur(10px)}" +
-    "#kln-splash h2{position:relative;margin:0;font:400 clamp(30px,6.2vw,78px)/1.1 'Playfair Display',Georgia,'Times New Roman',serif;letter-spacing:.34em;text-transform:uppercase;padding-left:.34em;" +
+    "#kln-splash h2{position:relative;margin:0;font:400 clamp(26px,5.4vw,70px)/1.1 'Playfair Display',Georgia,'Times New Roman',serif;letter-spacing:.34em;text-transform:uppercase;padding-left:.34em;" +
     "background:linear-gradient(100deg,#a8741f 0%,#ffe6a3 30%,#fff 50%,#ffe6a3 70%,#a8741f 100%);background-size:260% 100%;" +
     "-webkit-background-clip:text;background-clip:text;color:transparent;animation:knsh 3.4s ease .3s both;filter:drop-shadow(0 4px 16px rgba(0,0,0,.7))}" +
     "#kln-splash i{display:block;height:1px;width:0;margin:20px auto 0;background:linear-gradient(90deg,transparent,#ffd98a,transparent);animation:knln 1.8s ease .5s forwards}" +
@@ -425,7 +426,7 @@
   whenEl("#klw-bubble b", function (b) { b.innerHTML = T_LEO; });
   whenEl("#lb b", function (b) { b.innerHTML = T_LEO; });
   whenEl("#klw-body .klmsg.klbot", function (m) {
-    if (!/^(Joyeux|Bonne)/.test(m.textContent)) m.insertAdjacentHTML("afterbegin", T_LEO_MSG);
+    if (!/^(Joyeux|Bonne|Bientôt)/.test(m.textContent)) m.insertAdjacentHTML("afterbegin", T_LEO_MSG);
   });
 
   /* ---------- petit mot de fêtes ---------- */
