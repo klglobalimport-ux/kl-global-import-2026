@@ -54,8 +54,8 @@
     "@keyframes knbk{to{transform:translate(var(--dx),-70px) scale(1.18);opacity:var(--o2)}}" +
     /* givre */
     "#kln-frost{position:fixed;inset:0;z-index:47;pointer-events:none;" +
-    "box-shadow:inset 0 0 170px 26px rgba(175,220,255,.30),inset 0 0 60px 8px rgba(255,255,255,.18)}" +
-    "#kln-ice{position:fixed;inset:0;width:100%;height:100%;z-index:47;pointer-events:none;opacity:.6}" +
+    "box-shadow:inset 0 0 120px 12px rgba(175,220,255,.14),inset 0 0 40px 4px rgba(255,255,255,.07)}" +
+    "#kln-ice{position:fixed;inset:0;width:100%;height:100%;z-index:47;pointer-events:none;opacity:.3}" +
     /* neige / poussière d'or */
     "#kln-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147481000}" +
     /* étoile filante */
@@ -150,17 +150,17 @@
     }
   }
   function iceSeed() {
-    var w = iceCv.width = window.innerWidth, h = iceCv.height = window.innerHeight, mob = w < 700, gap = mob ? 150 : 95, x, y, k;
+    var w = iceCv.width = window.innerWidth, h = iceCv.height = window.innerHeight, mob = w < 700, gap = mob ? 190 : 130, x, y, k;
     iceX.clearRect(0, 0, w, h); icePts = []; iceQ = [];
     var add = function (px, py, ang, len) { iceQ.push({ x: px, y: py, a: ang, l: len, d: 0 }); };
     var j = function () { return (Math.random() - 0.5) * 0.7; };
-    for (x = 16; x < w; x += gap * (0.6 + Math.random() * 0.8)) { add(x, 0, Math.PI / 2 + j(), 40 + Math.random() * 90); add(x, h, -Math.PI / 2 + j(), 22 + Math.random() * 50); }
-    for (y = 16; y < h; y += gap * (0.6 + Math.random() * 0.8)) { add(0, y, j(), 40 + Math.random() * 90); add(w, y, Math.PI + j(), 40 + Math.random() * 90); }
+    for (x = 16; x < w; x += gap * (0.6 + Math.random() * 0.8)) { add(x, 0, Math.PI / 2 + j(), 25 + Math.random() * 55); add(x, h, -Math.PI / 2 + j(), 15 + Math.random() * 30); }
+    for (y = 16; y < h; y += gap * (0.6 + Math.random() * 0.8)) { add(0, y, j(), 25 + Math.random() * 55); add(w, y, Math.PI + j(), 25 + Math.random() * 55); }
     [[0, 0, Math.PI / 4], [w, 0, 3 * Math.PI / 4], [0, h, -Math.PI / 4], [w, h, -3 * Math.PI / 4]].forEach(function (c) {
-      for (k = 0; k < 7; k++) add(c[0], c[1], c[2] + (Math.random() - 0.5) * 1.3, 110 + Math.random() * (mob ? 80 : 150));
+      for (k = 0; k < 7; k++) add(c[0], c[1], c[2] + (Math.random() - 0.5) * 1.3, 70 + Math.random() * (mob ? 50 : 90));
     });
     // grain de givre le long des bords
-    for (k = 0; k < (mob ? 1200 : 2600); k++) {
+    for (k = 0; k < (mob ? 500 : 900); k++) {
       var side = (Math.random() * 4) | 0, d = Math.pow(Math.random(), 2.2) * 150, px = Math.random() * w, py = Math.random() * h;
       if (side === 0) py = d; else if (side === 1) py = h - d; else if (side === 2) px = d; else px = w - d;
       iceX.fillStyle = "rgba(235,247,255," + (0.08 + Math.random() * 0.3) + ")"; iceX.fillRect(px, py, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6);
@@ -301,7 +301,7 @@
         star(p.x, p.y, p.s * (0.5 + p.life / p.max * 0.5), Math.max(0, p.life / p.max), p.c);
       }
       glintT -= dt;
-      if (glintT <= 0 && icePts.length) { glintT = 0.3 + Math.random() * 0.6; var gq = icePts[(Math.random() * icePts.length) | 0]; sparks.push({ x: gq[0], y: gq[1], vx: 0, vy: 0, s: 3 + Math.random() * 3.5, life: 1, max: 1, c: "#eaf6ff" }); }
+      if (glintT <= 0 && icePts.length) { glintT = 0.9 + Math.random() * 1.4; var gq = icePts[(Math.random() * icePts.length) | 0]; sparks.push({ x: gq[0], y: gq[1], vx: 0, vy: 0, s: 3 + Math.random() * 3.5, life: 1, max: 1, c: "#eaf6ff" }); }
       fwStep(dt); rdStep(dt);
       ctx.globalAlpha = 1;
       requestAnimationFrame(frame);
