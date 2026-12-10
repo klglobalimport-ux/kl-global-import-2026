@@ -184,10 +184,10 @@
     gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.45, "rgba(255,255,255,.55)"); gr.addColorStop(1, "rgba(255,255,255,0)");
     sc.fillStyle = gr; sc.fillRect(0, 0, 64, 64);
     var LAYERS = [
-      { share: 0.44, r: [0.6, 1.2], v: [14, 26], a: [0.35, 0.6], par: 0.4, kind: 0 },
-      { share: 0.38, r: [1.2, 2.5], v: [30, 54], a: [0.5, 0.9], par: 1, kind: 0 },
-      { share: 0.09, r: [5, 11], v: [62, 100], a: [0.14, 0.30], par: 2.6, kind: 1 },
-      { share: 0.05, r: [7, 15], v: [26, 46], a: [0.45, 0.8], par: 1.6, kind: 2 }
+      { share: 0.44, r: [0.6, 1.2], v: [14, 26], a: [0.25, 0.45], par: 0.4, kind: 0 },
+      { share: 0.38, r: [1.2, 2.5], v: [30, 54], a: [0.35, 0.65], par: 1, kind: 0 },
+      { share: 0.09, r: [5, 11], v: [62, 100], a: [0.09, 0.2], par: 2.6, kind: 1 },
+      { share: 0.05, r: [7, 15], v: [26, 46], a: [0.3, 0.55], par: 1.6, kind: 2 }
     ];
     // vrais cristaux de neige à six branches (3 variantes)
     var CR = [0, 1, 2].map(function (v) {
@@ -210,7 +210,7 @@
     };
     var size = function () {
       W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
-      var n = Math.max(90, Math.min(W < 700 ? 170 : 300, Math.round((W * H) / (W < 700 ? 6200 : 4300))));
+      var n = Math.max(45, Math.min(W < 700 ? 85 : 150, Math.round((W * H) / (W < 700 ? 12400 : 8600))));
       flakes = [];
       LAYERS.forEach(function (L, li) { for (var k = 0, c = Math.round(n * L.share); k < c; k++) flakes.push(mk(li, true)); });
     };
@@ -274,7 +274,7 @@
       gustNext -= dt;
       if (!gust && gustNext <= 0) {
         gust = { t: 0, dur: 6.5, dir: Math.random() < 0.5 ? 1 : -1 }; gustNext = 40 + Math.random() * 35;
-        for (var g0 = 0, gn = W < 700 ? 40 : 90; g0 < gn; g0++) { var tf = mk(Math.random() < 0.7 ? 1 : 0, true); tf.tmp = true; tf.y = Math.random() * H * 0.7; flakes.push(tf); }
+        for (var g0 = 0, gn = W < 700 ? 20 : 45; g0 < gn; g0++) { var tf = mk(Math.random() < 0.7 ? 1 : 0, true); tf.tmp = true; tf.y = Math.random() * H * 0.7; flakes.push(tf); }
       }
       if (gust) { gust.t += dt; var gp = gust.t / gust.dur; if (gp >= 1) gust = null; else { var ge = Math.sin(Math.PI * gp); wind += gust.dir * 190 * ge * ge; } }
       var sy = window.pageYOffset || 0, ds = Math.max(-120, Math.min(120, sy - lastSy)); lastSy = sy;
