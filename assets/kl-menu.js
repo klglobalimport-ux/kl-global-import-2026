@@ -5,17 +5,17 @@
   if (window.__klMenu) return; window.__klMenu = true;
 
   var MENU = [
-    { t: 'Accueil', h: '/' },
-    { t: 'Maisons & capsules', h: '/habitat' },
-    { t: 'Loisirs & habitat', h: '/loisir-habitat' },
-    { t: 'Engins RIPPA', h: '/engins-rippa' },
-    { t: 'Location de mini-pelle', h: '/location-mini-pelle-sisteron' },
+    { t: 'Accueil', h: '/', i: 'accueil' },
+    { t: 'Maisons & capsules', h: '/habitat', i: 'maisons' },
+    { t: 'Loisirs & habitat', h: '/loisir-habitat', i: 'loisirs' },
+    { t: 'Engins RIPPA', h: '/engins-rippa', i: 'rippa' },
+    { t: 'Location de mini-pelle', h: '/location-mini-pelle-sisteron', i: 'location' },
     { sep: true },
-    { t: 'Brochures', h: '/brochures' },
-    { t: 'Demander un tarif', h: '/contact?sujet=demande-tarifs' },
-    { t: 'Contact', h: '/contact' },
-    { t: 'Nous trouver', h: '/nous-trouver' },
-    { t: 'Apporteurs', h: '/apporteurs', accent: true }
+    { t: 'Brochures', h: '/brochures', i: 'brochures' },
+    { t: 'Demander un tarif', h: '/contact?sujet=demande-tarifs', g: '€' },
+    { t: 'Contact', h: '/contact', g: '✆' },
+    { t: 'Nous trouver', h: '/nous-trouver', g: '⌖' },
+    { t: 'Apporteurs', h: '/apporteurs', accent: true, i: 'apporteurs' }
   ];
 
   var CSS = ''
@@ -57,6 +57,8 @@
     + '#klm .klm-sub a{display:block;color:#d5dbe6;text-decoration:none;font-size:15px;padding:11px 10px;border-radius:8px}'
     + '#klm .klm-sub a:hover{background:rgba(255,255,255,.07);color:#fff}'
     + '#klm .klm-sub a.cur{color:#4ade80;font-weight:700}'
+    + '#klm .klm-row>a{display:flex;align-items:center;gap:14px}'
+    + '#klm .klm-th{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#1a1f2b;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;color:#7fb4ff;font-size:20px;font-weight:700}'
     + '#klm .klm-sep{height:14px}'
     + '@media (max-width:720px){#klm .klm-row>a{font-size:17px}}';
 
@@ -99,7 +101,10 @@
     MENU.forEach(function (it) {
       if (it.sep) { list.appendChild(el('div', { 'class': 'klm-sep' })); return; }
       var row = el('div', { 'class': 'klm-row' });
-      var a = el('a', { href: it.h }, it.t);
+      var a = el('a', { href: it.h });
+      if (it.i) { var im = el('img', { 'class': 'klm-th', src: '/assets/menu/' + it.i + '.webp', alt: '', width: '44', height: '44', loading: 'lazy' }); a.appendChild(im); }
+      else if (it.g) a.appendChild(el('span', { 'class': 'klm-th', 'aria-hidden': 'true' }, it.g));
+      a.appendChild(el('span', null, it.t));
       if (isCur(it.h)) a.className = 'cur';
       if (it.accent) a.className = (a.className ? a.className + ' ' : '') + 'acc';
       row.appendChild(a);
